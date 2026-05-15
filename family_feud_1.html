@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Feud: Pop Culture & Slang Edition</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Outfit:wght@400;600;700&display=swap');
+
+  :root {
+    --navy: #12122a;
+    --dark-blue: #1a1a3e;
+    --blue: #252560;
+    --gold: #f5c518;
+    --gold-dim: #c49e10;
+    --accent: #e94560;
+    --white: #f0f0f0;
+    --bar-bg: #2a2a5a;
+    --bar-hover: #35357a;
+    --red: #e53935;
+    --green: #43a047;
+    --team1: #e94560;
+    --team2: #1e88e5;
+    --team3: #43a047;
+    --team4: #f9a825;
+    --reveal-bg: #f5c518;
+    --font-display: 'Russo One', sans-serif;
+    --font-body: 'Outfit', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== LAYOUT ===== */
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1.5rem;
+    position: relative;
+  }
+  .screen.active { display: flex; }
+
+  .gold-bar-top, .gold-bar-bottom {
+    position: fixed; left: 0; right: 0; height: 5px;
+    background: var(--gold); z-index: 100;
+  }
+  .gold-bar-top { top: 0; }
+  .gold-bar-bottom { bottom: 0; }
+
+  /* ===== TITLE SCREEN ===== */
+  .title-card {
+    background: var(--dark-blue);
+    border: 2px solid var(--gold);
+    border-radius: 1rem;
+    padding: 3rem 4rem;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(245, 197, 24, 0.15);
+    max-width: 700px;
+    width: 100%;
+  }
+  .title-card h1 {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 0;
+    line-height: 1.1;
+  }
+  .title-card h1 .gold { color: var(--gold); }
+  .title-card h1 .wht { color: var(--white); }
+  .title-card .subtitle {
+    color: var(--accent);
+    font-size: 1.4rem;
+    font-style: italic;
+    margin-top: 0.8rem;
+    font-weight: 600;
+  }
+  .title-card .edition {
+    color: var(--gold);
+    font-size: 1rem;
+    margin-top: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    padding: 0.8rem 2.5rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-gold:hover { background: #ffe04a; transform: translateY(-2px); box-shadow: 0 4px 20px rgba(245,197,24,0.3); }
+  .btn-accent {
+    background: var(--accent);
+    color: var(--white);
+  }
+  .btn-accent:hover { background: #ff5a78; transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent;
+    color: var(--gold);
+    border: 2px solid var(--gold);
+  }
+  .btn-outline:hover { background: var(--gold); color: var(--navy); }
+  .btn-sm { font-size: 0.85rem; padding: 0.5rem 1.5rem; }
+
+  .btn-row { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; justify-content: center; }
+
+  /* ===== TEAM SETUP ===== */
+  .team-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    max-width: 650px;
+    width: 100%;
+    margin: 1.5rem 0;
+  }
+  .team-card {
+    border-radius: 0.8rem;
+    padding: 1.2rem;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .team-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+  .team-card input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 0.4rem;
+    background: rgba(0,0,0,0.2);
+    color: white;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    text-align: center;
+    outline: none;
+  }
+  .team-card input::placeholder { color: rgba(255,255,255,0.5); }
+  .team-card input:focus { border-color: var(--gold); }
+
+  /* ===== SCOREBOARD BAR ===== */
+  .scoreboard-bar {
+    position: fixed;
+    top: 5px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.4rem 1rem;
+    background: var(--dark-blue);
+    border-bottom: 2px solid var(--blue);
+    z-index: 90;
+    flex-wrap: wrap;
+  }
+  .score-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.8rem;
+    border-radius: 2rem;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    color: white;
+  }
+  .score-chip .score-val {
+    background: rgba(0,0,0,0.3);
+    padding: 0.1rem 0.5rem;
+    border-radius: 1rem;
+    min-width: 2rem;
+    text-align: center;
+  }
+
+  /* ===== ROUND BOARD ===== */
+  .round-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.8rem;
+    max-width: 750px;
+    width: 100%;
+    margin: 1rem 0;
+  }
+  .round-btn {
+    background: var(--blue);
+    border: 2px solid transparent;
+    border-radius: 0.6rem;
+    padding: 0.8rem 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .round-btn:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 6px 20px rgba(245,197,24,0.2); }
+  .round-btn.played { opacity: 0.4; pointer-events: none; }
+  .round-btn .round-num {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--gold);
+  }
+  .round-btn .round-matchup {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.7);
+    margin-top: 0.3rem;
+  }
+
+  /* ===== MATCHUP SCREEN ===== */
+  .matchup-display {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+  .matchup-team {
+    border-radius: 1rem;
+    padding: 2rem 2.5rem;
+    text-align: center;
+    min-width: 200px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .matchup-team h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    letter-spacing: 0.1em;
+  }
+  .vs-circle {
+    width: 70px; height: 70px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--navy);
+    box-shadow: 0 4px 20px rgba(245,197,24,0.3);
+    flex-shrink: 0;
+  }
+
+  /* ===== QUESTION / GAME BOARD ===== */
+  .question-box {
+    background: var(--dark-blue);
+    border: 2px solid var(--gold);
+    border-radius: 0.8rem;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    max-width: 800px;
+    width: 100%;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0 40px rgba(245,197,24,0.1);
+  }
+  .question-box h2 {
+    font-family: var(--font-body);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .round-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    padding: 0.3rem 1rem;
+    border-radius: 2rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  /* ===== ANSWER BOARD ===== */
+  .answer-board {
+    max-width: 700px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .answer-row {
+    display: flex;
+    align-items: center;
+    background: var(--bar-bg);
+    border-radius: 0.5rem;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.3s;
+    overflow: hidden;
+    min-height: 3.2rem;
+    position: relative;
+    border: 2px solid transparent;
+  }
+  .answer-row:hover:not(.revealed) {
+    border-color: var(--gold);
+    background: var(--bar-hover);
+  }
+  .answer-row.revealed {
+    background: var(--blue);
+    cursor: default;
+    border-color: var(--gold);
+  }
+  .answer-num {
+    width: 2.8rem;
+    height: 100%;
+    min-height: 3.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--navy);
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+  .answer-text {
+    flex: 1;
+    padding: 0 1rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    color: transparent;
+    transition: color 0.3s;
+    text-transform: uppercase;
+  }
+  .answer-row.revealed .answer-text { color: var(--white); }
+  .answer-row:not(.revealed) .answer-text::after {
+    content: "TAP TO REVEAL";
+    color: rgba(255,255,255,0.3);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    position: absolute;
+    left: 3.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .answer-points {
+    background: var(--gold);
+    color: var(--navy);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.3rem;
+    margin-right: 0.5rem;
+    min-width: 2.5rem;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .answer-row.revealed .answer-points { opacity: 1; }
+
+  /* ===== STRIKES ===== */
+  .strike-area {
+    display: flex;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  .strike-x {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    transition: all 0.3s;
+    border: 3px solid var(--blue);
+    color: var(--blue);
+    background: var(--dark-blue);
+  }
+  .strike-x.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+    box-shadow: 0 0 30px rgba(229,57,53,0.5);
+    animation: strikeIn 0.3s ease-out;
+  }
+  @keyframes strikeIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== STEAL OVERLAY ===== */
+  .steal-banner {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s;
+  }
+  .steal-banner.active { display: flex; }
+  .steal-banner h1 {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-shadow: 0 0 40px rgba(233,69,96,0.5);
+    animation: pulseText 1s ease-in-out infinite alternate;
+  }
+  .steal-banner p {
+    font-size: 1.3rem;
+    color: var(--white);
+    margin-top: 1rem;
+    max-width: 500px;
+    text-align: center;
+  }
+  @keyframes pulseText {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ===== ROUND POINTS DISPLAY ===== */
+  .round-points-display {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--gold);
+    margin: 0.5rem 0;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== FAST MONEY ===== */
+  .fm-timer {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(245,197,24,0.4);
+  }
+  .fm-timer.urgent { color: var(--red); text-shadow: 0 0 20px rgba(229,57,53,0.5); }
+
+  .fm-question-card {
+    background: var(--dark-blue);
+    border: 2px solid var(--gold);
+    border-radius: 0.8rem;
+    padding: 2rem;
+    text-align: center;
+    max-width: 650px;
+    width: 100%;
+    margin: 1rem 0;
+  }
+  .fm-question-card h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+  .fm-answer-reveal {
+    background: var(--bar-bg);
+    border-radius: 0.5rem;
+    padding: 1rem 2rem;
+    margin: 1rem 0;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--gold);
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+  }
+  .fm-answer-reveal:hover { border-color: var(--gold); }
+  .fm-answer-reveal.show { background: var(--blue); border-color: var(--gold); }
+
+  /* ===== FINAL SCOREBOARD ===== */
+  .final-scores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    max-width: 600px;
+    width: 100%;
+    margin: 1.5rem 0;
+  }
+  .final-score-card {
+    border-radius: 0.8rem;
+    padding: 1.5rem;
+    text-align: center;
+    border: 3px solid transparent;
+    transition: all 0.3s;
+  }
+  .final-score-card.winner {
+    border-color: var(--gold);
+    box-shadow: 0 0 40px rgba(245,197,24,0.3);
+    transform: scale(1.05);
+  }
+  .final-score-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+  }
+  .final-score-card .score-big {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    color: var(--gold);
+    margin-top: 0.3rem;
+  }
+
+  /* ===== SECTION HEADER ===== */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+  .section-sub {
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+
+  /* ===== POINT AWARD CONTROLS ===== */
+  .award-section {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .award-btn {
+    padding: 0.5rem 1.2rem;
+    border-radius: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .award-btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 700px) {
+    .title-card { padding: 2rem 1.5rem; }
+    .title-card h1 { font-size: 2.5rem; }
+    .team-grid { grid-template-columns: 1fr; }
+    .round-grid { grid-template-columns: repeat(3, 1fr); }
+    .matchup-display { flex-direction: column; gap: 0.8rem; }
+    .matchup-team { min-width: 160px; padding: 1.2rem 1.5rem; }
+    .matchup-team h2 { font-size: 1.3rem; }
+    .question-box h2 { font-size: 1.2rem; }
+    .answer-text { font-size: 0.95rem; }
+    .steal-banner h1 { font-size: 3rem; }
+    .scoreboard-bar { gap: 0.15rem; padding: 0.3rem 0.5rem; }
+    .score-chip { font-size: 0.65rem; padding: 0.2rem 0.5rem; }
+    .fm-timer { font-size: 3rem; }
+  }
+
+  /* Audio context indicator */
+  .sound-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 100;
+    background: var(--dark-blue);
+    border: 1px solid var(--blue);
+    color: var(--gold);
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.3rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-family: var(--font-body);
+  }
+</style>
+</head>
+<body>
+
+<div class="gold-bar-top"></div>
+<div class="gold-bar-bottom"></div>
+
+<!-- SCOREBOARD BAR (hidden until game starts) -->
+<div class="scoreboard-bar" id="scoreBar" style="display:none;"></div>
+
+<!-- SOUND TOGGLE -->
+<button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊 Sound On</button>
+
+<!-- ===== SCREEN: TITLE ===== -->
+<div class="screen active" id="screen-title">
+  <div class="title-card">
+    <h1><span class="gold">FAMILY</span><br><span class="wht">FEUD</span></h1>
+    <div class="subtitle">Pop Culture & Slang Edition</div>
+    <div class="edition">4-Team Classroom Battle</div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="showScreen('screen-setup')">LET'S PLAY</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: TEAM SETUP ===== -->
+<div class="screen" id="screen-setup">
+  <h1 class="section-title">SET UP YOUR TEAMS</h1>
+  <p class="section-sub">Name your four teams below, then start the game!</p>
+  <div class="team-grid" id="teamSetupGrid"></div>
+  <div class="btn-row">
+    <button class="btn btn-gold" onclick="startGame()">START GAME</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: ROUND BOARD ===== -->
+<div class="screen" id="screen-board">
+  <h1 class="section-title">ROUND SELECT</h1>
+  <p class="section-sub">Click a round to play!</p>
+  <div class="round-grid" id="roundGrid"></div>
+  <div class="btn-row">
+    <button class="btn btn-accent" onclick="showLightning()">⚡ LIGHTNING ROUND ⚡</button>
+    <button class="btn btn-gold" onclick="showFastMoney()">🎯 FAST MONEY</button>
+    <button class="btn btn-outline btn-sm" onclick="showFinalScores()">FINAL SCORES</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: MATCHUP ===== -->
+<div class="screen" id="screen-matchup">
+  <div class="round-badge" id="matchupBadge"></div>
+  <div class="matchup-display" id="matchupDisplay"></div>
+  <p style="color:rgba(255,255,255,0.7); margin-top:1rem; font-style:italic;">
+    Send one player from each team to the front for the FACE-OFF!
+  </p>
+  <div class="btn-row">
+    <button class="btn btn-gold" onclick="showQuestion()">SHOW THE QUESTION</button>
+    <button class="btn btn-outline btn-sm" onclick="showScreen('screen-board')">← BACK</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: GAME (Question + Answers) ===== -->
+<div class="screen" id="screen-game" style="padding-top:4rem;">
+  <div class="round-badge" id="gameBadge"></div>
+  <div class="question-box">
+    <h2 id="gameQuestion"></h2>
+  </div>
+  <div class="answer-board" id="answerBoard"></div>
+  <div class="strike-area" id="strikeArea">
+    <div class="strike-x" id="strike1">✕</div>
+    <div class="strike-x" id="strike2">✕</div>
+    <div class="strike-x" id="strike3">✕</div>
+  </div>
+  <div class="round-points-display">Round Points: <span id="roundPointsVal">0</span></div>
+  <div class="award-section" id="awardSection"></div>
+  <div class="btn-row">
+    <button class="btn btn-outline btn-sm" onclick="addStrike()">✕ STRIKE</button>
+    <button class="btn btn-outline btn-sm" onclick="revealAll()">REVEAL ALL</button>
+    <button class="btn btn-outline btn-sm" onclick="endRound()">END ROUND</button>
+    <button class="btn btn-outline btn-sm" onclick="showScreen('screen-board')">← BOARD</button>
+  </div>
+</div>
+
+<!-- ===== STEAL OVERLAY ===== -->
+<div class="steal-banner" id="stealBanner">
+  <h1>STEAL!</h1>
+  <p>The other team huddles up and gets <strong>ONE guess</strong> to steal all the points!</p>
+  <div class="btn-row" style="margin-top:2rem;">
+    <button class="btn btn-gold" onclick="closeSteal()">BACK TO BOARD</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: FAST MONEY INTRO ===== -->
+<div class="screen" id="screen-fm-intro">
+  <div class="title-card">
+    <h1 style="font-size:2.5rem;"><span class="gold">⚡ FAST MONEY ⚡</span></h1>
+    <p style="margin-top:1rem; font-size:1.1rem; line-height:1.6;">
+      The winning team picks <strong>ONE player</strong>.<br>
+      7 questions. 45 seconds on the clock.<br>
+      <span style="color:var(--accent); font-weight:700;">200 points to win bonus glory!</span>
+    </p>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="startFastMoney()">START THE CLOCK</button>
+      <button class="btn btn-outline btn-sm" onclick="showScreen('screen-board')">← BACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: FAST MONEY GAME ===== -->
+<div class="screen" id="screen-fm-game" style="padding-top:4rem;">
+  <div class="fm-timer" id="fmTimer">0:45</div>
+  <div class="fm-question-card">
+    <div class="round-badge" id="fmBadge">Q1 of 5</div>
+    <h2 id="fmQuestion"></h2>
+  </div>
+  <div class="fm-answer-reveal" id="fmReveal" onclick="revealFMAnswer()">
+    TAP TO REVEAL TOP ANSWER
+  </div>
+  <div class="round-points-display">Fast Money Points: <span id="fmPointsVal">0</span></div>
+  <div class="btn-row">
+    <button class="btn btn-gold" id="fmNextBtn" onclick="nextFMQuestion()">NEXT QUESTION</button>
+    <button class="btn btn-outline btn-sm" onclick="endFastMoney()">END FAST MONEY</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: LIGHTNING ROUND ===== -->
+<div class="screen" id="screen-lightning" style="padding-top:4rem;">
+  <div class="round-badge" style="background:var(--gold); color:var(--navy);">⚡ LIGHTNING ROUND</div>
+  <p class="section-sub" style="margin:0.5rem 0;">All 4 teams can buzz in! First team to answer gets the points. Award points with the team buttons below.</p>
+  <div class="fm-question-card" id="lightningCard">
+    <div class="round-badge" id="lightningBadge">Q1 of 12</div>
+    <h2 id="lightningQuestion"></h2>
+  </div>
+  <div class="fm-answer-reveal" id="lightningReveal" onclick="revealLightningAnswer()">
+    TAP TO REVEAL ANSWER
+  </div>
+  <div class="award-section" id="lightningAward"></div>
+  <div class="btn-row">
+    <button class="btn btn-gold" id="lightningNextBtn" onclick="nextLightningQuestion()">NEXT QUESTION</button>
+    <button class="btn btn-outline btn-sm" onclick="showScreen('screen-board')">← BOARD</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: FINAL SCORES ===== -->
+<div class="screen" id="screen-final">
+  <h1 class="section-title">GAME OVER!</h1>
+  <p class="section-sub" id="winnerText"></p>
+  <div class="final-scores" id="finalScores"></div>
+  <div class="btn-row">
+    <button class="btn btn-gold" onclick="showScreen('screen-board')">← BACK TO BOARD</button>
+  </div>
+</div>
+
+<script>
+// ===== GAME DATA =====
+const ROUNDS = [
+  {
+    question: "Name a slang word that means something is really good.",
+    answers: [
+      { text: "Fire", points: 30 },
+      { text: "Bussin", points: 25 },
+      { text: "Slay", points: 20 },
+      { text: "Lit", points: 15 },
+      { text: "Goated", points: 10 },
+    ],
+  },
+  {
+    question: "Name an app that middle schoolers use the most.",
+    answers: [
+      { text: "TikTok", points: 35 },
+      { text: "Snapchat", points: 25 },
+      { text: "Instagram", points: 20 },
+      { text: "YouTube", points: 15 },
+      { text: "Roblox", points: 5 },
+    ],
+  },
+  {
+    question: "Name something adults say that kids think is cringy.",
+    answers: [
+      { text: "Using slang wrong", points: 30 },
+      { text: "Back in my day...", points: 25 },
+      { text: "What's the tea?", points: 20 },
+      { text: "You're my bestie", points: 15 },
+      { text: "Let me take a selfie", points: 10 },
+    ],
+  },
+  {
+    question: "Name a video game that's popular right now.",
+    answers: [
+      { text: "Fortnite", points: 30 },
+      { text: "Roblox", points: 25 },
+      { text: "Minecraft", points: 20 },
+      { text: "Among Us", points: 15 },
+      { text: "FIFA / EA FC", points: 10 },
+    ],
+  },
+  {
+    question: "Name a word that means someone is embarrassing.",
+    answers: [
+      { text: "Cringe", points: 30 },
+      { text: "Cheugy", points: 25 },
+      { text: "Ick", points: 20 },
+      { text: "Basic", points: 15 },
+      { text: "NPC", points: 10 },
+    ],
+  },
+  {
+    question: "Name something people do to get more followers online.",
+    answers: [
+      { text: "Post trends / dances", points: 30 },
+      { text: "Follow for follow", points: 25 },
+      { text: "Use hashtags", points: 20 },
+      { text: "Post every day", points: 15 },
+      { text: "Collab with others", points: 10 },
+    ],
+  },
+  {
+    question: "Name a type of content that goes viral on TikTok.",
+    answers: [
+      { text: "Dance trends", points: 30 },
+      { text: "Get Ready With Me", points: 25 },
+      { text: "Storytime", points: 20 },
+      { text: "Food / recipes", points: 15 },
+      { text: "Pet videos", points: 10 },
+    ],
+  },
+  {
+    question: "Name something that gives you 'the ick.'",
+    answers: [
+      { text: "Chewing loudly", points: 30 },
+      { text: "Running with a backpack", points: 25 },
+      { text: "Trying too hard", points: 20 },
+      { text: "Bad hygiene", points: 15 },
+      { text: "Using old slang wrong", points: 10 },
+    ],
+  },
+  {
+    question: "Name a movie or show everyone your age has seen.",
+    answers: [
+      { text: "Stranger Things", points: 30 },
+      { text: "Wednesday", points: 25 },
+      { text: "Spider-Verse", points: 20 },
+      { text: "Inside Out", points: 15 },
+      { text: "Super Mario Movie", points: 10 },
+    ],
+  },
+  {
+    question: "Name something that's considered 'aesthetic.'",
+    answers: [
+      { text: "LED lights", points: 30 },
+      { text: "Matching outfits", points: 25 },
+      { text: "Polaroid photos", points: 20 },
+      { text: "Sunset pics", points: 15 },
+      { text: "Journaling / stickers", points: 10 },
+    ],
+  },
+  {
+    question: "Name a phrase people use when they don't believe someone.",
+    answers: [
+      { text: "Cap / That's cap", points: 30 },
+      { text: "Yeah, okay", points: 25 },
+      { text: "Sure, Jan", points: 20 },
+      { text: "Bet", points: 15 },
+      { text: "Who asked?", points: 10 },
+    ],
+  },
+  {
+    question: "Name something every middle schooler has in their backpack.",
+    answers: [
+      { text: "Phone / earbuds", points: 30 },
+      { text: "Water bottle", points: 25 },
+      { text: "Chapstick / lip gloss", points: 20 },
+      { text: "Crumpled papers", points: 15 },
+      { text: "Snacks", points: 10 },
+    ],
+  },
+  {
+    question: "Name something you'd find in a teacher's desk.",
+    answers: [
+      { text: "Pens / markers", points: 30 },
+      { text: "Snacks / candy", points: 25 },
+      { text: "Hand sanitizer", points: 20 },
+      { text: "Sticky notes", points: 15 },
+      { text: "Confiscated items", points: 10 },
+    ],
+  },
+  {
+    question: "Name a school rule that everyone breaks.",
+    answers: [
+      { text: "No phones", points: 30 },
+      { text: "No running in halls", points: 25 },
+      { text: "No gum", points: 20 },
+      { text: "No hats / hoods", points: 15 },
+      { text: "No eating in class", points: 10 },
+    ],
+  },
+  {
+    question: "Name something people argue about online.",
+    answers: [
+      { text: "Music / best artist", points: 30 },
+      { text: "Sports teams", points: 25 },
+      { text: "Which console is best", points: 20 },
+      { text: "Food opinions", points: 15 },
+      { text: "Celebrities", points: 10 },
+    ],
+  },
+  {
+    question: "Name a food that most kids would say is overrated.",
+    answers: [
+      { text: "Sushi", points: 30 },
+      { text: "Avocado toast", points: 25 },
+      { text: "Salad", points: 20 },
+      { text: "Oatmeal", points: 15 },
+      { text: "Fancy cheese", points: 10 },
+    ],
+  },
+  {
+    question: "Name something people flex on social media.",
+    answers: [
+      { text: "Outfits / shoes", points: 30 },
+      { text: "Vacations / travel", points: 25 },
+      { text: "Food", points: 20 },
+      { text: "Friend groups", points: 15 },
+      { text: "Room setup / LED lights", points: 10 },
+    ],
+  },
+  {
+    question: "Name an excuse students use when they didn't do homework.",
+    answers: [
+      { text: "I forgot", points: 30 },
+      { text: "My wifi was down", points: 25 },
+      { text: "I didn't know it was due", points: 20 },
+      { text: "My dog ate it", points: 15 },
+      { text: "It didn't save", points: 10 },
+    ],
+  },
+];
+
+// Lightning Round: all 4 teams buzz in, quick-fire questions
+const LIGHTNING = [
+  { question: "Name a color that's NOT in a rainbow.", answer: "Pink", points: 15 },
+  { question: "Name a YouTuber everyone knows.", answer: "MrBeast", points: 15 },
+  { question: "Name a holiday kids actually get excited about.", answer: "Halloween", points: 15 },
+  { question: "Name a classroom supply you always lose.", answer: "Pencils", points: 15 },
+  { question: "Name a sound that annoys everyone.", answer: "Nails on chalkboard", points: 15 },
+  { question: "Name a fast food restaurant.", answer: "McDonald's", points: 15 },
+  { question: "Name something people say when they're surprised.", answer: "No way!", points: 15 },
+  { question: "Name a sport most kids have tried.", answer: "Soccer", points: 15 },
+  { question: "Name an animal people are afraid of.", answer: "Spiders", points: 15 },
+  { question: "Name something you'd bring to a sleepover.", answer: "Pillow / blanket", points: 15 },
+  { question: "Name a candy everyone likes.", answer: "Skittles", points: 15 },
+  { question: "Name something that takes forever.", answer: "Waiting in line", points: 15 },
+];
+
+const FAST_MONEY = [
+  { question: "Name a social media platform.", topAnswer: "TikTok", points: 40 },
+  { question: "Name something you do on your phone before bed.", topAnswer: "Watch videos", points: 35 },
+  { question: "Name a popular snack at school.", topAnswer: "Hot Cheetos", points: 30 },
+  { question: "Name something that's 'sus.'", topAnswer: "Being too nice", points: 25 },
+  { question: "Name a trend that already died.", topAnswer: "Fidget spinners", points: 20 },
+  { question: "Name a place you go after school.", topAnswer: "Home", points: 35 },
+  { question: "Name something that makes class go by faster.", topAnswer: "Talking to friends", points: 30 },
+];
+
+const MATCHUPS = [
+  [0,1],[2,3],[0,2],[1,3],[0,3],[1,2],
+  [0,1],[2,3],[0,2],[1,3],[0,3],[1,2],
+  [0,1],[2,3],[0,2],[1,3],[0,3],[1,2],
+];
+
+const TEAM_COLORS = ['var(--team1)','var(--team2)','var(--team3)','var(--team4)'];
+const TEAM_DEFAULTS = ['Team 1','Team 2','Team 3','Team 4'];
+
+// ===== STATE =====
+let teamNames = [...TEAM_DEFAULTS];
+let scores = [0, 0, 0, 0];
+let roundsPlayed = new Set();
+let currentRound = -1;
+let currentStrikes = 0;
+let roundPoints = 0;
+let soundEnabled = true;
+
+// Fast Money state
+let fmQuestionIdx = 0;
+let fmPoints = 0;
+let fmTimer = null;
+let fmSeconds = 30;
+let fmRevealed = false;
+
+// ===== AUDIO =====
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+}
+
+function playDing() {
+  if (!soundEnabled) return;
+  ensureAudio();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type = 'sine'; o.frequency.value = 880;
+  g.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+  o.start(); o.stop(audioCtx.currentTime + 0.4);
+}
+
+function playBuzzer() {
+  if (!soundEnabled) return;
+  ensureAudio();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type = 'sawtooth'; o.frequency.value = 120;
+  g.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+  o.start(); o.stop(audioCtx.currentTime + 0.6);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundToggle').textContent = soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
+}
+
+// ===== SCREEN MANAGEMENT =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== SETUP =====
+function buildSetup() {
+  const grid = document.getElementById('teamSetupGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const card = document.createElement('div');
+    card.className = 'team-card';
+    card.style.background = TEAM_COLORS[i];
+    card.innerHTML = `
+      <h3>TEAM ${i+1}</h3>
+      <input type="text" id="teamInput${i}" placeholder="Enter team name" maxlength="20" value="${TEAM_DEFAULTS[i]}">
+    `;
+    grid.appendChild(card);
+  }
+}
+
+function startGame() {
+  for (let i = 0; i < 4; i++) {
+    const val = document.getElementById(`teamInput${i}`).value.trim();
+    teamNames[i] = val || TEAM_DEFAULTS[i];
+  }
+  buildScorebar();
+  buildRoundGrid();
+  document.getElementById('scoreBar').style.display = 'flex';
+  showScreen('screen-board');
+}
+
+// ===== SCOREBAR =====
+function buildScorebar() {
+  const bar = document.getElementById('scoreBar');
+  bar.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const chip = document.createElement('div');
+    chip.className = 'score-chip';
+    chip.style.background = TEAM_COLORS[i];
+    chip.innerHTML = `${teamNames[i]} <span class="score-val" id="scoreVal${i}">${scores[i]}</span>`;
+    bar.appendChild(chip);
+  }
+}
+
+function updateScores() {
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById(`scoreVal${i}`);
+    if (el) el.textContent = scores[i];
+  }
+}
+
+// ===== ROUND GRID =====
+function buildRoundGrid() {
+  const grid = document.getElementById('roundGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < ROUNDS.length; i++) {
+    const [a, b] = MATCHUPS[i];
+    const btn = document.createElement('div');
+    btn.className = 'round-btn' + (roundsPlayed.has(i) ? ' played' : '');
+    btn.innerHTML = `
+      <div class="round-num">Round ${i+1}</div>
+      <div class="round-matchup">${teamNames[a]} vs ${teamNames[b]}</div>
+    `;
+    btn.onclick = () => startRound(i);
+    grid.appendChild(btn);
+  }
+}
+
+// ===== START ROUND =====
+function startRound(idx) {
+  currentRound = idx;
+  currentStrikes = 0;
+  roundPoints = 0;
+
+  const [a, b] = MATCHUPS[idx];
+  document.getElementById('matchupBadge').textContent = `ROUND ${idx+1}`;
+
+  const display = document.getElementById('matchupDisplay');
+  display.innerHTML = `
+    <div class="matchup-team" style="background:${TEAM_COLORS[a]}">
+      <h2>${teamNames[a]}</h2>
+    </div>
+    <div class="vs-circle">VS</div>
+    <div class="matchup-team" style="background:${TEAM_COLORS[b]}">
+      <h2>${teamNames[b]}</h2>
+    </div>
+  `;
+
+  showScreen('screen-matchup');
+}
+
+// ===== SHOW QUESTION =====
+function showQuestion() {
+  const round = ROUNDS[currentRound];
+  document.getElementById('gameBadge').textContent = `ROUND ${currentRound + 1}`;
+  document.getElementById('gameQuestion').textContent = round.question;
+  document.getElementById('roundPointsVal').textContent = '0';
+  roundPoints = 0;
+  currentStrikes = 0;
+
+  // Reset strikes
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById(`strike${i}`).classList.remove('active');
+  }
+
+  // Build answer board
+  const board = document.getElementById('answerBoard');
+  board.innerHTML = '';
+  round.answers.forEach((ans, i) => {
+    const row = document.createElement('div');
+    row.className = 'answer-row';
+    row.setAttribute('data-idx', i);
+    row.innerHTML = `
+      <div class="answer-num">${i+1}</div>
+      <div class="answer-text">${ans.text}</div>
+      <div class="answer-points">${ans.points}</div>
+    `;
+    row.onclick = () => revealAnswer(row, ans.points);
+    board.appendChild(row);
+  });
+
+  // Build award buttons
+  const awardSection = document.getElementById('awardSection');
+  awardSection.innerHTML = '<span style="font-size:0.85rem; color:rgba(255,255,255,0.5);">Award points to:</span>';
+  for (let i = 0; i < 4; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'award-btn';
+    btn.style.background = TEAM_COLORS[i];
+    btn.textContent = teamNames[i];
+    btn.onclick = () => awardPoints(i);
+    awardSection.appendChild(btn);
+  }
+
+  showScreen('screen-game');
+}
+
+function revealAnswer(row, pts) {
+  if (row.classList.contains('revealed')) return;
+  row.classList.add('revealed');
+  roundPoints += pts;
+  document.getElementById('roundPointsVal').textContent = roundPoints;
+  playDing();
+}
+
+function revealAll() {
+  document.querySelectorAll('.answer-row').forEach(row => {
+    if (!row.classList.contains('revealed')) {
+      row.classList.add('revealed');
+      const pts = parseInt(row.querySelector('.answer-points').textContent);
+      roundPoints += pts;
+    }
+  });
+  document.getElementById('roundPointsVal').textContent = roundPoints;
+}
+
+function addStrike() {
+  if (currentStrikes >= 3) return;
+  currentStrikes++;
+  document.getElementById(`strike${currentStrikes}`).classList.add('active');
+  playBuzzer();
+
+  if (currentStrikes >= 3) {
+    setTimeout(() => {
+      document.getElementById('stealBanner').classList.add('active');
+    }, 800);
+  }
+}
+
+function closeSteal() {
+  document.getElementById('stealBanner').classList.remove('active');
+}
+
+function awardPoints(teamIdx) {
+  scores[teamIdx] += roundPoints;
+  updateScores();
+  roundPoints = 0;
+  document.getElementById('roundPointsVal').textContent = '0';
+
+  // Brief flash feedback
+  const chips = document.querySelectorAll('.score-chip');
+  if (chips[teamIdx]) {
+    chips[teamIdx].style.transform = 'scale(1.2)';
+    setTimeout(() => chips[teamIdx].style.transform = '', 300);
+  }
+}
+
+function endRound() {
+  roundsPlayed.add(currentRound);
+  buildRoundGrid();
+  showScreen('screen-board');
+}
+
+// ===== FAST MONEY =====
+function showFastMoney() {
+  showScreen('screen-fm-intro');
+}
+
+function startFastMoney() {
+  fmQuestionIdx = 0;
+  fmPoints = 0;
+  fmSeconds = 45;
+  fmRevealed = false;
+  document.getElementById('fmPointsVal').textContent = '0';
+  loadFMQuestion();
+  showScreen('screen-fm-game');
+  startFMTimer();
+}
+
+function loadFMQuestion() {
+  const q = FAST_MONEY[fmQuestionIdx];
+  document.getElementById('fmBadge').textContent = `Q${fmQuestionIdx + 1} of ${FAST_MONEY.length}`;
+  document.getElementById('fmQuestion').textContent = q.question;
+  const reveal = document.getElementById('fmReveal');
+  reveal.textContent = 'TAP TO REVEAL TOP ANSWER';
+  reveal.classList.remove('show');
+  fmRevealed = false;
+
+  document.getElementById('fmNextBtn').textContent =
+    fmQuestionIdx < FAST_MONEY.length - 1 ? 'NEXT QUESTION' : 'FINISH';
+}
+
+function revealFMAnswer() {
+  if (fmRevealed) return;
+  const q = FAST_MONEY[fmQuestionIdx];
+  const reveal = document.getElementById('fmReveal');
+  reveal.textContent = `${q.topAnswer.toUpperCase()} — ${q.points} PTS`;
+  reveal.classList.add('show');
+  fmRevealed = true;
+  fmPoints += q.points;
+  document.getElementById('fmPointsVal').textContent = fmPoints;
+  playDing();
+}
+
+function nextFMQuestion() {
+  if (fmQuestionIdx < FAST_MONEY.length - 1) {
+    fmQuestionIdx++;
+    loadFMQuestion();
+  } else {
+    endFastMoney();
+  }
+}
+
+function startFMTimer() {
+  const display = document.getElementById('fmTimer');
+  fmTimer = setInterval(() => {
+    fmSeconds--;
+    if (fmSeconds < 0) fmSeconds = 0;
+    const s = fmSeconds % 60;
+    display.textContent = `0:${s.toString().padStart(2, '0')}`;
+    display.classList.toggle('urgent', fmSeconds <= 10);
+    if (fmSeconds <= 0) {
+      clearInterval(fmTimer);
+      playBuzzer();
+    }
+  }, 1000);
+}
+
+function endFastMoney() {
+  if (fmTimer) { clearInterval(fmTimer); fmTimer = null; }
+  showFinalScores();
+}
+
+// ===== FINAL SCORES =====
+function showFinalScores() {
+  const container = document.getElementById('finalScores');
+  container.innerHTML = '';
+  const maxScore = Math.max(...scores);
+
+  for (let i = 0; i < 4; i++) {
+    const card = document.createElement('div');
+    card.className = 'final-score-card' + (scores[i] === maxScore && maxScore > 0 ? ' winner' : '');
+    card.style.background = TEAM_COLORS[i];
+    card.innerHTML = `
+      <h3>${teamNames[i]}</h3>
+      <div class="score-big">${scores[i]}</div>
+      ${scores[i] === maxScore && maxScore > 0 ? '<div style="margin-top:0.3rem;">👑 WINNER</div>' : ''}
+    `;
+    container.appendChild(card);
+  }
+
+  const winners = teamNames.filter((_, i) => scores[i] === maxScore && maxScore > 0);
+  document.getElementById('winnerText').textContent =
+    maxScore === 0 ? "No points scored yet — get playing!" :
+    winners.length > 1 ? `It's a tie between ${winners.join(' and ')}!` :
+    `${winners[0]} wins!`;
+
+  showScreen('screen-final');
+}
+
+// ===== LIGHTNING ROUND =====
+let lightningIdx = 0;
+let lightningRevealed = false;
+
+function showLightning() {
+  lightningIdx = 0;
+  lightningRevealed = false;
+  loadLightningQuestion();
+  // Build award buttons
+  const awardSection = document.getElementById('lightningAward');
+  awardSection.innerHTML = '<span style="font-size:0.85rem; color:rgba(255,255,255,0.5);">Award 15 pts to:</span>';
+  for (let i = 0; i < 4; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'award-btn';
+    btn.style.background = TEAM_COLORS[i];
+    btn.textContent = teamNames[i];
+    btn.onclick = () => {
+      scores[i] += 15;
+      updateScores();
+      const chips = document.querySelectorAll('.score-chip');
+      if (chips[i]) {
+        chips[i].style.transform = 'scale(1.2)';
+        setTimeout(() => chips[i].style.transform = '', 300);
+      }
+      playDing();
+    };
+    awardSection.appendChild(btn);
+  }
+  showScreen('screen-lightning');
+}
+
+function loadLightningQuestion() {
+  const q = LIGHTNING[lightningIdx];
+  document.getElementById('lightningBadge').textContent = `Q${lightningIdx + 1} of ${LIGHTNING.length}`;
+  document.getElementById('lightningQuestion').textContent = q.question;
+  const reveal = document.getElementById('lightningReveal');
+  reveal.textContent = 'TAP TO REVEAL ANSWER';
+  reveal.classList.remove('show');
+  lightningRevealed = false;
+  document.getElementById('lightningNextBtn').textContent =
+    lightningIdx < LIGHTNING.length - 1 ? 'NEXT QUESTION' : 'FINISH';
+}
+
+function revealLightningAnswer() {
+  if (lightningRevealed) return;
+  const q = LIGHTNING[lightningIdx];
+  const reveal = document.getElementById('lightningReveal');
+  reveal.textContent = `${q.answer.toUpperCase()} — ${q.points} PTS`;
+  reveal.classList.add('show');
+  lightningRevealed = true;
+}
+
+function nextLightningQuestion() {
+  if (lightningIdx < LIGHTNING.length - 1) {
+    lightningIdx++;
+    loadLightningQuestion();
+  } else {
+    showScreen('screen-board');
+  }
+}
+
+// ===== INIT =====
+buildSetup();
+</script>
+
+</body>
+</html>
